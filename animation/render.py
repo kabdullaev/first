@@ -91,7 +91,7 @@ def badge_sprite():
     """Постоянный бейдж бренда сверху слева (как логотип в референсе)."""
     h = 96
     f1, f2 = font("Bold", 42), font("SemiBold", 15)
-    t1, t2 = "LOGIX ACADEMY", "РОБОТОТЕХНИКА  ·  IT-КУРСЫ"
+    t1, t2 = "LOGIX ACADEMY", "ROBOTOTEXNIKA  ·  IT-KURSLAR"
     w = 104 + max(text_w(f1, t1), text_w(f2, t2) + 6) + 34
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -112,12 +112,12 @@ def question_card(progress_words, t):
     rrect(d, [0, 0, w - 1, hh + 26], 26, BLACK)
     d.rectangle([0, hh, w - 1, hh + 26], fill=WHITE)
     x = dots(d, 30, hh // 2)
-    d.text((x, hh // 2), "ВОПРОС", font=font("Bold", 30), fill=WHITE, anchor="lm")
+    d.text((x, hh // 2), "SAVOL", font=font("Bold", 30), fill=WHITE, anchor="lm")
     im.alpha_composite(icon_tile(150, "phone"), (w - 150 - 34, hh + 38))
     # строки
-    f1, f2 = font("SemiBold", 42), font("Black", 66)
-    lines = [(f1, hh + 40, [("Вы", 0.10), ("думаете,", 0.32), ("что", 1.00), ("я", 1.12), ("сегодня", 1.20)]),
-             (f2, hh + 106, [("в", 1.30), ("телефоне", 1.40), ("играю?", 1.88)])]
+    f1, f2 = font("SemiBold", 42), font("Black", 62)
+    lines = [(f1, hh + 40, [("Farzandingiz", 0.10), ("doim", 0.70)]),
+             (f2, hh + 106, [("telefonda", 1.25), ("oʻtiradimi?", 1.80)])]
     for f, y, ws in lines:
         x = 40
         for word, t0 in ws:
@@ -125,7 +125,7 @@ def question_card(progress_words, t):
             if t >= t0:
                 p = ease_out((t - t0) / 0.2)
                 col = BLACK if f is f1 else BLACK
-                if word == "играю?":
+                if word == "oʻtiradimi?":
                     # жёлтый маркер, протягивается слева направо
                     mw = int((ww + 28) * ease_out((t - t0 - 0.05) / 0.25))
                     if mw > 0:
@@ -141,7 +141,7 @@ def question_card(progress_words, t):
 def pill_sprite(t):
     """Чёрная плашка «Для вас есть — LOGIX ACADEMY», растёт по мере речи."""
     f = font("Bold", 58)
-    parts = [("Для", 2.70, WHITE), (" вас", 3.20, WHITE), (" есть —", 3.60, WHITE),
+    parts = [("Siz", 2.70, WHITE), (" uchun", 3.20, WHITE), (" —", 3.60, WHITE),
              (" LOGIX", 4.00, YELLOW), (" ACADEMY", 4.30, YELLOW)]
     shown, target = "", 0
     for txt, t0, _ in parts:
@@ -182,7 +182,7 @@ def course_card(title, sub, icon):
     rrect(d, [0, 0, w - 1, hh + 22], 22, BLACK)
     d.rectangle([0, hh, w - 1, hh + 22], fill=WHITE)
     x = dots(d, 26, hh // 2, 6)
-    d.text((x, hh // 2), "КУРС", font=font("Bold", 26), fill=WHITE, anchor="lm")
+    d.text((x, hh // 2), "KURS", font=font("Bold", 26), fill=WHITE, anchor="lm")
     im.alpha_composite(icon_tile(104, icon), (24, hh + 25))
     ft = font("Black", 44)
     while text_w(ft, title) > w - 160 - 20:
@@ -230,8 +230,8 @@ def place(canvas, sprite, x, y, t, t_in, t_out=None, dy=40, from_scale=0.88, anc
 
 
 BADGE = badge_sprite()
-CARD_ROBO = course_card("Робототехника", "направление", "robot")
-CARD_IT = course_card("IT-курсы", "направление", "code")
+CARD_ROBO = course_card("Robototexnika", "yoʻnalish", "robot")
+CARD_IT = course_card("IT-kurslar", "yoʻnalish", "code")
 
 
 def frame_rgba(t):

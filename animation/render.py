@@ -91,7 +91,7 @@ def badge_sprite():
     """Постоянный бейдж бренда сверху слева (как логотип в референсе)."""
     h = 96
     f1, f2 = font("Bold", 42), font("SemiBold", 15)
-    t1, t2 = "LOGIX ACADEMY", "ROBOTOTEXNIKA  ·  IT-KURSLAR"
+    t1, t2 = "LOGTECH ACADEMY", "ROBOTOTEXNIKA  ·  IT-KURSLAR"
     w = 104 + max(text_w(f1, t1), text_w(f2, t2) + 6) + 34
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -139,10 +139,10 @@ def question_card(progress_words, t):
 
 
 def pill_sprite(t):
-    """Чёрная плашка «Для вас есть — LOGIX ACADEMY», растёт по мере речи."""
+    """Чёрная плашка «Для вас есть — LOGTECH ACADEMY», растёт по мере речи."""
     f = font("Bold", 58)
     parts = [("Siz", 2.70, WHITE), (" uchun", 3.20, WHITE), (" —", 3.60, WHITE),
-             (" LOGIX", 4.00, YELLOW), (" ACADEMY", 4.30, YELLOW)]
+             (" LOGTECH", 4.00, YELLOW), (" ACADEMY", 4.30, YELLOW)]
     shown, target = "", 0
     for txt, t0, _ in parts:
         if t >= t0:

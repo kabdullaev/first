@@ -1,0 +1,21 @@
+{
+  "title": ["IT sohasida", "*kelajagingizni* quring"],
+  "handle": "",
+  "insert": {"start": 4.96, "end": 12.83},
+  "insert_core": "IT",
+  "insert_labels": ["Dasturlash", "Sun’iy intellekt", "Robototexnika", "Dizayn"],
+  "insert_code": [">>> kasb = \"dasturchi\"", ">>> print(\"Salom, dunyo!\")", "Salom, dunyo!"],
+  "sub_y": 1440,
+  "phrases": [
+    {"start": 0.35, "end": 3.02, "text": "bu yerda *nutq* matni bo‘ladi"},
+    {"start": 3.15, "end": 4.48, "text": "matn *qoralama*"},
+    {"start": 4.94, "end": 7.07, "text": "bu yerda *nutq* matni bo‘ladi"},
+    {"start": 7.29, "end": 9.28, "text": "matn *qoralama*"},
+    {"start": 9.45, "end": 12.06, "text": "bu yerda *nutq* matni bo‘ladi"},
+    {"start": 13.59, "end": 14.91, "text": "matn *qoralama*"},
+    {"start": 15.10, "end": 17.94, "text": "bu yerda *nutq* matni bo‘ladi"},
+    {"start": 18.16, "end": 19.05, "text": "matn *qoralama*"},
+    {"start": 19.48, "end": 21.18, "text": "bu yerda *nutq* matni bo‘ladi"},
+    {"start": 21.44, "end": 23.59, "text": "matn *qoralama*"}
+  ]
+}

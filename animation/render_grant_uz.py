@@ -239,14 +239,8 @@ def card_admission(t):
 def gap_scene(t):
     t0, t1 = GAP
     lt = t - t0
-    im = Image.new("RGBA", (W, H), BLACK + (255,))
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    # фон: бегущая сетка из жёлтых точек
-    off = (lt * 40) % 90
-    for gy in range(-90, H + 90, 90):
-        for gx in range(0, W + 90, 90):
-            x, y = gx - off * .5, gy + off
-            d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(70, 62, 10))
     # заголовок
     place(im, pill([("KIMLAR UCHUN?", t0 + 0.15, BLACK, YELLOW)], t, 54), W / 2, 330, t, t0 + 0.15,
           t_out=10.0, anchor="c")
@@ -313,6 +307,34 @@ def gap_scene(t):
     return im
 
 
+def gap_bg(t):
+    """Фон вставки на весь кадр: чёрный + бегущая сетка из жёлтых точек."""
+    im = Image.new("RGBA", (W, H), BLACK + (255,))
+    d = ImageDraw.Draw(im)
+    off = ((t - GAP[0]) * 40) % 90
+    for gy in range(-90, H + 90, 90):
+        for gx in range(0, W + 90, 90):
+            x, y = gx - off * .5, gy + off
+            d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(70, 62, 10))
+    return im
+
+
+SAFE = 0.86  # всё содержимое сжато к центру: Instagram обрезает края
+
+
+def safe(layer):
+    sw, sh = int(W * SAFE), int(H * SAFE)
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    out.alpha_composite(layer.resize((sw, sh), Image.LANCZOS), ((W - sw) // 2, (H - sh) // 2))
+    return out
+
+
+def gap_full(t):
+    bg = gap_bg(t)
+    bg.alpha_composite(safe(gap_scene(t)))
+    return bg
+
+
 def txt_sprite(text, f, col):
     w = text_w(f, text) + 20
     im = Image.new("RGBA", (w, int(f.size * 1.4)), (0, 0, 0, 0))
@@ -332,17 +354,18 @@ def frame_rgba(t):
             ImageDraw.Draw(c).rectangle([0, yy, W, H], fill=YELLOW)
             if t >= g0:
                 q = ease_out((t - g0) / 0.25)
-                scene = gap_scene(t).crop((0, int(H * (1 - q)), W, H))
+                scene = gap_full(t).crop((0, int(H * (1 - q)), W, H))
                 c.alpha_composite(scene, (0, int(H * (1 - q))))
         elif t < g1:
-            c.alpha_composite(gap_scene(t))
+            c.alpha_composite(gap_full(t))
         else:                       # выход: уезжает вверх
             q = ease_out((t - g1) / 0.3)
             off = int(H * q)
             ImageDraw.Draw(c).rectangle([0, 0, W, H - off], fill=YELLOW)
             if q < 0.85:
-                sc = gap_scene(g1 - 1e-3).crop((0, off + int(80 * (1 - q)), W, H))
+                sc = gap_full(g1 - 1e-3).crop((0, off + int(80 * (1 - q)), W, H))
                 c.alpha_composite(sc, (0, 0))
+    base, c = c, Image.new("RGBA", (W, H), (0, 0, 0, 0))
     # бейдж бренда (во вставке — тоже)
     place(c, BADGE, 44, 40, t, 0.0, dy=20)
     # сцена 1 — карточка скидки
@@ -351,7 +374,7 @@ def frame_rgba(t):
     pos = [(40, 160), (550, 160), (40, 320), (550, 320)]
     for (n, ic, t0), sp, (x, y) in zip(COURSES, MINIS, pos):
         place(c, sp, x, y, t, t0, t_out=19.1)
-    place(c, pill([("Hammasi ", 17.32, WHITE), ("BEPUL!", 17.88, YELLOW)], t), 40, 486, t, 17.32,
+    place(c, pill([("Hammasi ", 17.32, WHITE), ("BEPUL!", 17.88, YELLOW)], t, 50), 40, 474, t, 17.32,
           t_out=19.1, from_scale=0.95, dy=24)
     # сцена 4 — призыв + приём открыт
     place(c, pill([("Imkoniyatni ", 19.28, WHITE), ("qoʻldan boy bermang!", 19.98, YELLOW)], t, 50),
@@ -361,7 +384,8 @@ def frame_rgba(t):
     sp, st = subtitle(t)
     if sp is not None:
         place(c, sp, W / 2, SUB_CY, t, st, anchor="c", dy=30, from_scale=0.92)
-    return c
+    base.alpha_composite(safe(c))
+    return base
 
 
 def main():

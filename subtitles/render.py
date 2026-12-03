@@ -112,8 +112,11 @@ def draw_rich_line(d, text, cx, y, f):
 
 
 # ---------------------------------------------------------------- subtitles
-def build_chunks(phrases):
-    """Split each timed phrase into 1-2 word chunks, timed by length."""
+def build_chunks(phrases, explicit=None):
+    """Split each timed phrase into 1-2 word chunks, timed by length.
+    If `explicit` is given ([[start, end, text], ...]) use it as-is."""
+    if explicit:
+        return [{"start": a, "end": b, "words": parse_rich(txt)} for a, b, txt in explicit]
     chunks = []
     for p in phrases:
         words = parse_rich(p["text"])
@@ -166,6 +169,8 @@ def render_sub(chunk, t):
             d.text((x - bb[0], ty), w, font=f, fill=WHITE,
                    stroke_width=9, stroke_fill=BLACK)
             x += tw + gap
+    if img.width > 920:
+        img = img.resize((920, int(img.height * 920 / img.width)), Image.LANCZOS)
     # pop-in
     k = ease_back((t - chunk["start"]) / 0.16)
     s = 0.7 + 0.3 * k
@@ -229,8 +234,10 @@ def render_insert(t, dur, cfg):
         r = 170 * S * k
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=YELLOW, outline=WHITE, width=8 * S)
         core = cfg.get("insert_core", "IT")
-        d.text((cx, cy), core, font=font(F_BLACK, max(1, int(150 * S * k))),
-               fill=BLACK, anchor="mm")
+        size = max(1, int(150 * S * k))
+        while size > 1 and d.textlength(core, font=font(F_BLACK, size)) > r * 1.55:
+            size -= 4
+        d.text((cx, cy), core, font=font(F_BLACK, size), fill=BLACK, anchor="mm")
 
     for i, lab in enumerate(labels):
         appear = 0.9 + i * 0.45
@@ -281,7 +288,7 @@ def main():
     cfg_path, src, out = sys.argv[1:4]
     cfg = json.load(open(cfg_path, encoding="utf-8"))
     bg = make_background(cfg)
-    chunks = build_chunks(cfg["phrases"])
+    chunks = build_chunks(cfg.get("phrases", []), cfg.get("chunks"))
     ins0, ins1 = cfg["insert"]["start"], cfg["insert"]["end"]
 
     mask = Image.new("L", (CW, CH), 0)

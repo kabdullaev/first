@@ -225,7 +225,7 @@ def place(canvas, sprite, x, y, t, t_in, t_out=None, dy=40, from_scale=0.88, anc
         r, g, b, al = im.split()
         im = Image.merge("RGBA", (r, g, b, al.point(lambda v: int(v * a))))
     cx = x + w / 2 if anchor == "tl" else x
-    cy = y + h / 2
+    cy = y + h / 2 if anchor == "tl" else y
     canvas.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2 + oy)))
 
 

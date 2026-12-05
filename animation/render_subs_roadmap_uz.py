@@ -16,7 +16,7 @@ FPS = 60
 DURATION = rm.DURATION
 
 g.SUBS = [
-    (0.00, 1.50, [("22", 0.00), ("yoshda", 0.32), ("shunaqa", 0.82)]),
+    (0.00, 1.50, [("2", 0.00), ("oy", 0.32), ("ichida", 0.54), ("shunaqa", 0.82)]),
     (1.50, 2.94, [("mashina", 1.50), ("sotib", 1.80), ("olishni", 1.98), ("xohlaysizmi?", 2.24)]),
     (2.94, 4.56, [("Unda", 2.94), ("sunʼiy", 3.70), ("intellekt", 4.08), ("va", 4.48)]),
     (4.56, 6.60, [("dasturlashni", 4.56), ("oʻrganishni", 5.18), ("birga", 5.84), ("boshlaylik.", 6.08)]),
@@ -29,7 +29,7 @@ g.SUBS = [
     (17.60, 18.72, [("yoʻlingiz", 17.60), ("aynan", 18.04), ("shu", 18.36), ("yerdan", 18.52)]),
     (18.72, DURATION, [("Logtech", 18.72), ("Akademiyasidan", 19.50), ("boshlanadi.", 20.16)]),
 ]
-g.KEY = {"22", "mashina", "sunʼiy", "intellekt", "dasturlashni", "Logtech", "Akademiyasida", "IT'ni", "noldan",
+g.KEY = {"2", "oy", "mashina", "sunʼiy", "intellekt", "dasturlashni", "Logtech", "Akademiyasida", "IT'ni", "noldan",
          "real", "loyihalar", "talab", "yuqori", "koʻnikmalarga", "Yuqori", "texnologiyalar", "aynan",
          "Akademiyasidan"}
 

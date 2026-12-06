@@ -185,10 +185,158 @@ def make_data(path):
     return frame, LOOP
 
 
+# ------------------------------------------------------------------ общие помощники
+def particles(mask, step, seed=7):
+    rnd = random.Random(seed)
+    return [(cx, cy, rnd.random(), rnd.random(), rnd.random()) for cx, cy in cells(mask, step)]
+
+
+def draw_squares(S, pts, step):
+    img = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(img)
+    for x, y, r in pts:
+        if r > 0.5:
+            d.rectangle([x - r, y - r, x + r, y + r], fill=255)
+    return np.asarray(img, dtype=np.float32) / 255
+
+
+# ------------------------------------------------------------------ 4. цифровой дождь
+def make_rain(path):
+    S = SIZE * SS
+    mask = load_mask(path, S)
+    m = np.asarray(mask, dtype=np.float32) / 255
+    step = 9 * SS
+    ps = particles(mask, step, 3)
+    LOOP, HOLD1 = 6.0, 4.2
+
+    def frame(t):
+        tt = t % LOOP
+        pts = []
+        for cx, cy, r1, r2, r3 in ps:
+            if tt < HOLD1:
+                di = 0.1 + (cx / S) * 0.5 + r1 * 0.5            # волна падения слева направо
+                p = (tt - di) / 0.8
+                if p <= 0:
+                    continue
+                p = min(p, 1.0)
+                e = 1 - (1 - p) ** 3
+                y = cy - (300 + 500 * r2) * SS * (1 - e)
+                pts.append((cx, y, step * 0.42 * (0.4 + 0.6 * e)))
+            else:
+                do = (1 - cx / S) * 0.25 + r3 * 0.45
+                q = (tt - HOLD1 - do) / 0.9
+                if q >= 1:
+                    continue
+                q = max(q, 0.0)
+                e = q ** 2.2
+                pts.append((cx, cy + (250 + 450 * r2) * SS * e, step * 0.42 * (1 - q)))
+        a = draw_squares(S, pts, step)
+        solid = smooth((tt - 1.75) / 0.3) * (1 - smooth((tt - (HOLD1 - 0.1)) / 0.15))
+        return a * (1 - solid) + m * solid
+    return frame, LOOP
+
+
+# ------------------------------------------------------------------ 5. радиальная волна
+def make_ripple(path):
+    S = SIZE * SS
+    mask = load_mask(path, S)
+    m = np.asarray(mask, dtype=np.float32) / 255
+    step = 12 * SS
+    cs = cells(mask, step)
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    cy0, cx0 = np.argwhere(m > 0.5).mean(axis=0)
+    dist = np.hypot(xx - cx0, yy - cy0) / (S * 0.42)
+
+    def frame(t):
+        ph = (t / 4.0) % 1.0
+        v = (dist - ph) % 1.0                                   # кольца расходятся из центра
+        fld = np.clip(np.sin(np.clip(v / 0.32, 0, 1) * math.pi), 0, 1) ** 1.5
+        dots = Image.new("L", (S, S), 0)
+        d = ImageDraw.Draw(dots)
+        for cx, cy in cs:
+            b = float(fld[int(cy), int(cx)])
+            if b > 0.02:
+                r = step * (0.62 - 0.42 * b)
+                d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+        dt = np.asarray(dots, dtype=np.float32) / 255
+        return m * (1 - fld) + dt * fld
+    return frame, 4.0
+
+
+# ------------------------------------------------------------------ 6. мерцание пикселей
+def make_twinkle(path):
+    S = SIZE * SS
+    mask = load_mask(path, S)
+    m = np.asarray(mask, dtype=np.float32) / 255
+    step = 12 * SS
+    ps = particles(mask, step, 11)
+    LOOP = 4.0
+
+    def frame(t):
+        ph = (t / LOOP) % 1.0
+        field = Image.new("L", (S, S), 0)
+        fd = ImageDraw.Draw(field)
+        dots = Image.new("L", (S, S), 0)
+        dd = ImageDraw.Draw(dots)
+        for cx, cy, r1, r2, _ in ps:
+            k = 1 + int(r2 * 2)                                   # 1–2 вспышки за цикл, шов не виден
+            v = (ph * k + r1) % 1.0
+            b = math.sin(min(v / 0.28, 1) * math.pi) ** 2 if v < 0.28 else 0.0
+            if b > 0.02:
+                h = step / 2
+                fd.rectangle([cx - h, cy - h, cx + h, cy + h], fill=int(255 * b))
+                r = step * (0.6 - 0.4 * b)
+                dd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+        f = np.asarray(field, dtype=np.float32) / 255
+        dt = np.asarray(dots, dtype=np.float32) / 255
+        return m * (1 - f) + dt * f
+    return frame, LOOP
+
+
+# ------------------------------------------------------------------ 7. телепорт (спираль)
+def make_swirl(path):
+    S = SIZE * SS
+    mask = load_mask(path, S)
+    m = np.asarray(mask, dtype=np.float32) / 255
+    step = 9 * SS
+    ps = particles(mask, step, 5)
+    cy0, cx0 = np.argwhere(m > 0.5).mean(axis=0)
+    LOOP, OUT0, MID, IN1 = 6.0, 4.4, 5.2, 6.0
+
+    def pos(cx, cy, s, r1):
+        dx, dy = cx - cx0, cy - cy0
+        a0, rad = math.atan2(dy, dx), math.hypot(dx, dy)
+        a = a0 + s * (2.2 + r1)                                    # закрутка
+        rr = rad * (1 + 0.9 * s) + s * 60 * SS
+        return cx0 + rr * math.cos(a), cy0 + rr * math.sin(a) * 0.8
+
+    def frame(t):
+        tt = t % LOOP
+        if tt < OUT0:
+            return m
+        if tt < MID:
+            s = ease_io((tt - OUT0) / (MID - OUT0))
+        else:
+            s = 1 - ease_io((tt - MID) / (IN1 - MID))
+        pts = []
+        for cx, cy, r1, _, _ in ps:
+            ss = min(1.0, s * (1 + 0.4 * r1))
+            x, y = pos(cx, cy, ss, r1)
+            pts.append((x, y, step * 0.42 * (1 - 0.5 * ss)))
+        a = draw_squares(S, pts, step)
+        solid = 1 - smooth(s / 0.15)
+        return a * (1 - solid) + m * solid
+    return frame, LOOP
+
+
+VARIANTS = {"wave": make_wave, "terminal": make_terminal, "data": make_data, "rain": make_rain,
+            "ripple": make_ripple, "twinkle": make_twinkle, "swirl": make_swirl}
+
+
 def main():
     path, kind = sys.argv[1], sys.argv[2]
     want_alpha = len(sys.argv) > 3
-    frame, loop = {"wave": make_wave, "terminal": make_terminal, "data": make_data}[kind](path)
+    frame, loop = VARIANTS[kind](path)
     n = int(round(loop * FPS))
     common = ["ffmpeg", "-v", "error", "-y", "-s", f"{SIZE}x{SIZE}", "-r", str(FPS), "-f", "rawvideo"]
     green = subprocess.Popen(common + ["-pix_fmt", "rgb24", "-i", "-", "-c:v", "libx264", "-crf", "14",

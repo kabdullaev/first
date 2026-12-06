@@ -6,6 +6,7 @@
   data     — логотип собирается из пикселей, держится, разлетается вверх потоком (цикл 6 с)
 """
 import math
+import os
 import random
 import subprocess
 import sys
@@ -337,17 +338,18 @@ def main():
     path, kind = sys.argv[1], sys.argv[2]
     want_alpha = len(sys.argv) > 3
     frame, loop = VARIANTS[kind](path)
+    bg_name = os.environ.get("LOGO_BG", "green")
     n = int(round(loop * FPS))
     common = ["ffmpeg", "-v", "error", "-y", "-s", f"{SIZE}x{SIZE}", "-r", str(FPS), "-f", "rawvideo"]
     green = subprocess.Popen(common + ["-pix_fmt", "rgb24", "-i", "-", "-c:v", "libx264", "-crf", "14",
                                        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                                       f"logo_{kind}_green.mp4"], stdin=subprocess.PIPE)
+                                       f"logo_{kind}_{bg_name}.mp4"], stdin=subprocess.PIPE)
     alpha = None
     if want_alpha:
         alpha = subprocess.Popen(common + ["-pix_fmt", "rgba", "-i", "-", "-c:v", "prores_ks", "-profile:v", "4444",
                                            "-pix_fmt", "yuva444p10le", f"logo_{kind}_alpha.mov"],
                                  stdin=subprocess.PIPE)
-    gr = np.array(GREEN, dtype=np.float32)
+    gr = np.array({"green": GREEN, "black": (0, 0, 0)}[bg_name], dtype=np.float32)
     for i in range(n):
         a = frame(i / FPS)
         a = np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((SIZE, SIZE), Image.LANCZOS),

@@ -18,7 +18,7 @@ DURATION = 69.0
 
 g.SUBS = [
     (0.00, 1.62, [("Maktabda", 0.00), ("oldin", 0.64), ("ham,", 1.44)]),
-    (1.62, 3.18, [("35", 1.62), ("yil", 1.86), ("maktabda,", 2.20), ("yaʼni,", 2.64)]),
+    (1.62, 3.18, [("37-maktabda,", 1.62), ("yaʼni,", 2.64)]),
     (3.18, 4.68, [("ajoyib", 3.18), ("ish", 3.96), ("boshlagan-da.", 4.20)]),
     (4.68, 5.96, [("Robototexnika,", 4.68), ("bu", 5.48), ("ichida,", 5.62)]),
     (5.96, 7.98, [("men", 5.96), ("oʻzimdan,", 6.40), ("deylik,", 6.94), ("odamlar", 7.22), ("soʻragan:", 7.52)]),
@@ -54,7 +54,7 @@ g.SUBS = [
     (63.66, 65.64, [("bemalol", 63.66), ("shugʻullansa", 64.28), ("boʻladi", 65.24)]),
     (65.64, DURATION, [("va", 65.64), ("farzandingiz", 66.16), ("kasbni", 67.02), ("qoʻlga", 67.34), ("oladi.", 67.54)]),
 ]
-g.KEY = {"35", "yil", "Robototexnika,", "robototexnika", "fizikani", "amaliyotini", "qanday?", "asboblarni",
+g.KEY = {"37-maktabda,", "Robototexnika,", "robototexnika", "fizikani", "amaliyotini", "qanday?", "asboblarni",
          "uyda", "elektrni", "fizikadan", "qizil", "diplomli", "fizikman,", "jihozlar,", "elementlar",
          "salomatligiga,", "salbiy", "3–4", "volt", "qoʻrqmasdan", "Oʻgʻil", "qiz", "qizlar", "bemalol",
          "farzandingiz", "kasbni"}
@@ -131,14 +131,13 @@ CW, HH = 900, 56
 
 
 def scene_experience(t):
-    im, d = card(CW, 240, "TAJRIBA", HH, 28)
+    im, d = card(CW, 240, "MAKTAB", HH, 28)
     pop_icon(im, "cap", 128, 30, HH + 22, t, 0.3)
     fb = font("Black", 96)
     if t >= 1.62:
-        n = int(round(35 * ease_out((t - 1.62) / 0.6)))
-        marker(d, fb, "35 yil", 186, HH + 26, HH + 128, t, 1.86)
-        ftext(im, (186, HH + 110), f"{n} yil", fb, BLACK, t, 1.62, rise=0)
-    ftext(im, (190, HH + 180), "maktabda", font("Bold", 38), GREY, t, 2.20)
+        n = int(round(37 * ease_out((t - 1.62) / 0.6)))
+        marker(d, fb, "37-maktab", 186, HH + 26, HH + 128, t, 1.86)
+        ftext(im, (186, HH + 110), f"{n}-maktab", fb, BLACK, t, 1.62, rise=0)
     return im
 
 
@@ -197,7 +196,6 @@ def scene_teacher(t):
     fs = font("Black", 42)
     marker(d, fs, "qizil diplom", 190, HH + 114, HH + 166, t, 29.64)
     ftext(im, (190, HH + 154), "qizil diplom", fs, BLACK, t, 29.64)
-    ftext(im, (190 + text_w(fs, "qizil diplom") + 34, HH + 154), "35 yil tajriba", font("Bold", 36), GREY, t, 34.30)
     return im
 
 

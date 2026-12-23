@@ -16,6 +16,8 @@ from render import BLACK, GREY, H, W, WHITE, YELLOW, clamp, ease_back, ease_out,
 FPS = 30
 DURATION = 7.6
 SAFE = 0.86
+RED = (222, 32, 48)
+DARKRED = (150, 14, 28)
 
 # ------------------------------------------------------------------ фон: снег + гирлянда + сугробы
 rnd = random.Random(7)
@@ -36,6 +38,14 @@ def bg_static():
     # сугробы
     for cx, r, col in ((150, 260, (235, 235, 235)), (560, 330, (250, 250, 250)), (980, 280, (238, 238, 238))):
         d.ellipse([cx - r * 1.6, H - 170 - r * 0.35, cx + r * 1.6, H - 170 + r * 1.6], fill=col)
+    for gx, gy, gw, gh in ((70, 1650, 190, 150), (250, 1700, 130, 110), (830, 1640, 180, 160)):
+        d.rounded_rectangle([gx, gy, gx + gw, gy + gh], 12, fill=RED)
+        d.rectangle([gx, gy, gx + gw, gy + 26], fill=DARKRED)
+        d.rectangle([gx + gw / 2 - 12, gy, gx + gw / 2 + 12, gy + gh], fill=YELLOW)
+        cx = gx + gw / 2
+        d.polygon([(cx, gy), (cx - 46, gy - 34), (cx - 40, gy + 6)], fill=YELLOW)
+        d.polygon([(cx, gy), (cx + 46, gy - 34), (cx + 40, gy + 6)], fill=YELLOW)
+        d.ellipse([cx - 12, gy - 12, cx + 12, gy + 12], fill=YELLOW)
     return im
 
 
@@ -54,12 +64,30 @@ def draw_garland(d, t, glow_layer):
         for i in range(k, len(pts), 7):
             x, y = pts[i]
             on = 0.5 + 0.5 * math.sin(t * 5 + i * 0.9 + k)
-            col = YELLOW if (i // 7) % 2 == 0 else WHITE
+            col = (YELLOW, RED, WHITE)[(i // 7) % 3]
             c = tuple(int(v * (0.45 + 0.55 * on)) for v in col)
             d.ellipse([x - 8, y + 4, x + 8, y + 24], fill=c)
             d.rectangle([x - 4, y - 2, x + 4, y + 6], fill=(80, 80, 80))
             r = 22 * on
             gd.ellipse([x - r, y + 14 - r, x + r, y + 14 + r], fill=col + (int(120 * on),))
+
+
+BAUBLES = [(120, 150, 44, RED), (300, 250, 34, YELLOW), (790, 220, 40, RED), (965, 130, 32, WHITE),
+           (560, 120, 28, RED)]
+
+
+def draw_baubles(d, t):
+    for i, (x0, ln, r, col) in enumerate(BAUBLES):
+        y0 = 60 + 90 * (1 - ((x0 - W / 2) / (W / 2)) ** 2)
+        a = 0.12 * math.sin(t * 1.8 + i * 1.7)
+        x1, y1 = x0 + ln * math.sin(a), y0 + ln * math.cos(a)
+        d.line([(x0, y0), (x1, y1)], fill=(150, 150, 150), width=2)
+        d.rectangle([x1 - 8, y1 - 4, x1 + 8, y1 + 8], fill=(200, 170, 40))
+        cy = y1 + 6 + r
+        dark = tuple(int(v * 0.6) for v in col)
+        d.ellipse([x1 - r, cy - r, x1 + r, cy + r], fill=dark)
+        d.ellipse([x1 - r * 0.9, cy - r * 0.95, x1 + r * 0.85, cy + r * 0.8], fill=col)
+        d.ellipse([x1 - r * 0.55, cy - r * 0.6, x1 - r * 0.2, cy - r * 0.25], fill=(255, 255, 255, 220))
 
 
 def draw_snow(d, t, speed=1.0):
@@ -112,6 +140,12 @@ def notepad(t):
     d.rectangle([0, 100, NW - 1, 130], fill=WHITE)
     im.alpha_composite(ic_tile(84, "tree"), (36, 10))
     d.text((140, 54), "ПЛАН НА КАНИКУЛЫ", font=font("Black", 46), fill=WHITE, anchor="lm")
+    bx, by = NW - 70, 64     # красный бант
+    d.polygon([(bx, by), (bx - 52, by - 34), (bx - 52, by + 34)], fill=RED)
+    d.polygon([(bx, by), (bx + 52, by - 34), (bx + 52, by + 34)], fill=RED)
+    d.polygon([(bx - 6, by), (bx - 30, by + 66), (bx - 14, by + 60)], fill=DARKRED)
+    d.polygon([(bx + 6, by), (bx + 30, by + 66), (bx + 14, by + 60)], fill=DARKRED)
+    d.ellipse([bx - 15, by - 15, bx + 15, by + 15], fill=DARKRED)
     for i in range(4):   # пружинки блокнота
         x = 220 + i * 120
         d.rounded_rectangle([x, -14, x + 22, 30], 10, fill=YELLOW)
@@ -150,9 +184,9 @@ def calendar(day):
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     rrect(d, [0, 0, w - 1, h - 1], 30, WHITE)
-    rrect(d, [0, 0, w - 1, 80], 30, YELLOW)
-    d.rectangle([0, 50, w - 1, 80], fill=YELLOW)
-    d.text((w / 2, 42), "ЯНВАРЬ", font=font("Black", 36), fill=BLACK, anchor="mm")
+    rrect(d, [0, 0, w - 1, 80], 30, RED)
+    d.rectangle([0, 50, w - 1, 80], fill=RED)
+    d.text((w / 2, 42), "ЯНВАРЬ", font=font("Black", 36), fill=WHITE, anchor="mm")
     d.text((w / 2, 176), str(day), font=font("Black", 140), fill=BLACK, anchor="mm")
     return im
 
@@ -269,7 +303,12 @@ def frame(t, logo, logo_glow):
             put(fg, tag, W / 2, 1330, min(1, q), 0.7 + 0.3 * q)
         if t >= 6.75:
             q = ease_out(clamp((t - 6.75) / 0.3))
-            put(fg, headline([("С", 0), ("Новым", 0), ("годом!", 0)], 9, 54), W / 2, 1460 + 20 * (1 - q), q)
+            f2 = font("Black", 54)
+            ny = Image.new("RGBA", (text_w(f2, "С Новым годом!") + 70, 92), (0, 0, 0, 0))
+            nd = ImageDraw.Draw(ny)
+            rrect(nd, [0, 0, ny.width - 1, 91], 26, RED)
+            nd.text((ny.width / 2, 48), "С Новым годом!", font=f2, fill=WHITE, anchor="mm")
+            put(fg, ny, W / 2, 1460 + 20 * (1 - q), q)
 
     # сжатие к центру (безопасная зона Instagram), фон и снег — на весь кадр
     fg = fg.resize((int(W * SAFE), int(H * SAFE)), Image.LANCZOS)
@@ -277,6 +316,7 @@ def frame(t, logo, logo_glow):
     layer.alpha_composite(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
 
     draw_garland(d, t, glow)
+    draw_baubles(d, t)
     c.alpha_composite(glow.filter(ImageFilter.GaussianBlur(18)))
     c.alpha_composite(layer)
     snow = Image.new("RGBA", (W, H), (0, 0, 0, 0))

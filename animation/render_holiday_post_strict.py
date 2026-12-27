@@ -33,8 +33,38 @@ def para(d, y, text, f, col, lh):
     return y + lh
 
 
+def snowflake(d, cx, cy, r, col, w):
+    import math
+    for k in range(6):
+        a = k * math.pi / 3 - math.pi / 2
+        ex, ey = cx + r * math.cos(a), cy + r * math.sin(a)
+        d.line([(cx, cy), (ex, ey)], fill=col, width=w)
+        for frac, br in ((0.45, 0.28), (0.72, 0.2)):
+            bx, by = cx + r * frac * math.cos(a), cy + r * frac * math.sin(a)
+            for s in (-1, 1):
+                b = a + s * math.pi / 4
+                d.line([(bx, by), (bx + r * br * math.cos(b), by + r * br * math.sin(b))], fill=col, width=w)
+    d.ellipse([cx - w * 1.5, cy - w * 1.5, cx + w * 1.5, cy + w * 1.5], fill=col)
+
+
+def decor(c):
+    """Новогодние детали: крупные контурные снежинки, «2027», редкий снег — всё приглушённо, за текстом."""
+    import random
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    snowflake(d, 905, 330, 150, (255, 210, 0, 46), 4)
+    snowflake(d, 1010, 1130, 110, (255, 255, 255, 26), 3)
+    snowflake(d, 60, 1010, 70, (255, 255, 255, 22), 3)
+    rnd = random.Random(3)
+    for _ in range(90):
+        x, y, r = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(1.2, 3.2)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, int(rnd.uniform(25, 70))))
+    c.alpha_composite(lay)
+
+
 def main():
     c = Image.new("RGBA", (W, H), BG + (255,))
+    decor(c)
     d = ImageDraw.Draw(c)
 
     # шапка: логотип + пометка «официальное уведомление»
@@ -51,6 +81,7 @@ def main():
     # заголовок
     y += 44
     d.rectangle([M, y - 4, M + 64, y + 4], fill=YELLOW)
+    snowflake(d, M + 92, y, 16, YELLOW, 3)
     y += 80
     d.text((M, y), "График работы", font=font("Black", 78), fill=WHITE, anchor="ls")
     y += 78
@@ -93,6 +124,13 @@ def main():
     d.text((M, fy - 36), "С уважением, администрация LOGTECH ACADEMY", font=font("Bold", 27), fill=WHITE,
            anchor="ls")
     d.text((M, fy), "Hurmat bilan, LOGTECH ACADEMY maʼmuriyati", font=font("Bold", 27), fill=MUTED, anchor="ls")
+    g = "С Новым годом!   ·   Yangi yil muborak!"
+    fg = font("Bold", 30)
+    gy = fy - 128
+    d.text((W / 2, gy), g, font=fg, fill=YELLOW, anchor="mm")
+    gw = text_w(fg, g)
+    snowflake(d, W / 2 - gw / 2 - 34, gy, 14, YELLOW, 3)
+    snowflake(d, W / 2 + gw / 2 + 34, gy, 14, YELLOW, 3)
 
     print("content bottom:", y, "footer line:", fy - 84)
     c.convert("RGB").save("holiday_post_strict.png")

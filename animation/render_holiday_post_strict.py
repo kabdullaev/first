@@ -79,58 +79,39 @@ def main():
     d.line([(M, y), (W - M, y)], fill=LINE, width=2)
 
     # заголовок
-    y += 44
+    y += 86
     d.rectangle([M, y - 4, M + 64, y + 4], fill=YELLOW)
     snowflake(d, M + 92, y, 16, YELLOW, 3)
-    y += 80
-    d.text((M, y), "График работы", font=font("Black", 78), fill=WHITE, anchor="ls")
-    y += 78
-    d.text((M, y), "в праздничные дни", font=font("Black", 78), fill=WHITE, anchor="ls")
-    y += 48
-    d.text((M, y), "Bayram kunlaridagi ish tartibi", font=font("SemiBold", 36), fill=YELLOW, anchor="ls")
-
-    # обращение
+    y += 104
+    d.text((M, y), "График работы", font=font("Black", 90), fill=WHITE, anchor="ls")
+    y += 92
+    d.text((M, y), "в праздничные дни", font=font("Black", 90), fill=WHITE, anchor="ls")
     y += 60
-    y = para(d, y, "Уважаемые учащиеся и родители! Сообщаем о графике работы LOGTECH ACADEMY "
-                   "в период новогодних праздников.", font("SemiBold", 29), WHITE, 37)
-    y += 6
-    y = para(d, y, "Hurmatli oʻquvchilar va ota-onalar! Yangi yil bayrami munosabati bilan "
-                   "LOGTECH ACADEMY ish tartibi haqida maʼlum qilamiz.", font("SemiBold", 29), MUTED, 37)
+    d.text((M, y), "Bayram kunlaridagi ish tartibi", font=font("SemiBold", 40), fill=YELLOW, anchor="ls")
 
     # таблица
-    y += 14
+    y += 90
     rows = [
         ("Нерабочие дни", "Dam olish kunlari", "28.12 — 03.01", WHITE),
         ("Начало работы", "Ish boshlanishi", "04.01", YELLOW),
     ]
     for ru, uz, val, col in rows:
         d.line([(M, y), (W - M, y)], fill=LINE, width=2)
-        d.text((M, y + 52), ru, font=font("Bold", 36), fill=WHITE, anchor="ls")
-        d.text((M, y + 90), uz, font=font("SemiBold", 30), fill=MUTED, anchor="ls")
-        d.text((W - M, y + 66), val, font=font("Black", 64), fill=col, anchor="rm")
-        y += 116
+        d.text((M, y + 66), ru, font=font("Bold", 40), fill=WHITE, anchor="ls")
+        d.text((M, y + 110), uz, font=font("SemiBold", 32), fill=MUTED, anchor="ls")
+        d.text((W - M, y + 82), val, font=font("Black", 72), fill=col, anchor="rm")
+        y += 150
     d.line([(M, y), (W - M, y)], fill=LINE, width=2)
 
-    # заключение
-    y += 50
-    y = para(d, y, "Занятия возобновятся 4 января в штатном режиме. Благодарим за понимание!",
-             font("SemiBold", 29), WHITE, 37)
-    y = para(d, y, "4-yanvardan darslar odatdagi tartibda davom etadi. Tushunganingiz uchun rahmat!",
-             font("SemiBold", 29), MUTED, 37)
-
-    # подпись
-    fy = H - 66
-    d.line([(M, fy - 84), (W - M, fy - 84)], fill=LINE, width=2)
-    d.text((M, fy - 36), "С уважением, администрация LOGTECH ACADEMY", font=font("Bold", 27), fill=WHITE,
-           anchor="ls")
-    d.text((M, fy), "Hurmat bilan, LOGTECH ACADEMY maʼmuriyati", font=font("Bold", 27), fill=MUTED, anchor="ls")
+    # поздравление
     g = "С Новым годом!   ·   Yangi yil muborak!"
-    fg = font("Bold", 30)
-    gy = fy - 128
+    fg = font("Bold", 34)
+    gy = H - 110
     d.text((W / 2, gy), g, font=fg, fill=YELLOW, anchor="mm")
     gw = text_w(fg, g)
-    snowflake(d, W / 2 - gw / 2 - 34, gy, 14, YELLOW, 3)
-    snowflake(d, W / 2 + gw / 2 + 34, gy, 14, YELLOW, 3)
+    snowflake(d, W / 2 - gw / 2 - 38, gy, 16, YELLOW, 3)
+    snowflake(d, W / 2 + gw / 2 + 38, gy, 16, YELLOW, 3)
+    fy = gy
 
     print("content bottom:", y, "footer line:", fy - 84)
     c.convert("RGB").save("holiday_post_strict.png")
